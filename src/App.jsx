@@ -3,11 +3,11 @@ import Search from "./components/Search"
 import Spinner from "./components/Spinner"
 import { useDebounce } from "react-use";
 import MovieCard from "./components/MovieCard";
-import { updateSearchCount } from "./appwrite";
+import { getTrendingMovies, updateSearchCount } from "./appwrite";
 
 const API_BASE_URL = "https://api.themoviedb.org/3"
-// const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI4OWYxMWNlNjI0ZDFkMzQ4NjQ2NWNmYTI2M2UxYmQ2MSIsIm5iZiI6MTc1OTk1NDAzNy4xNCwic3ViIjoiNjhlNmM0NzU1MjllZjYwOTQ0ZDg0YWQ1Iiwic2NvcGVzIjpbImFwaV9yZWFkIl0sInZlcnNpb24iOjF9.5gtc4i0YrPHBzE8ALYQNjrnoHuMkqg1zC-CtrCDpdEY";
+const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
+// const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI4OWYxMWNlNjI0ZDFkMzQ4NjQ2NWNmYTI2M2UxYmQ2MSIsIm5iZiI6MTc1OTk1NDAzNy4xNCwic3ViIjoiNjhlNmM0NzU1MjllZjYwOTQ0ZDg0YWQ1Iiwic2NvcGVzIjpbImFwaV9yZWFkIl0sInZlcnNpb24iOjF9.5gtc4i0YrPHBzE8ALYQNjrnoHuMkqg1zC-CtrCDpdEY";
 
 const API_OPTIONS = {
   method: 'GET',
@@ -18,10 +18,16 @@ const API_OPTIONS = {
 }
 const App = () => {
   const [searchTerm, setSearchTerm] = useState("")
-  const [errorMessage, setErrorMessage] = useState("")
-  const [movieList, setMovieList] = useState([])
-  const [isLoading, setIsLoading] = useState(false)
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
+
+  const [movieList, setMovieList] = useState([])
+  const [trendingMovies, setTrendingMovies] = useState([])
+
+  const [errorMessage, setErrorMessage] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+
+  const [trendingErrorMessage, setTrendingErrorMessage] = useState("")
+  const [trendingIsLoading, setTrendingIsLoading] = useState(false)
 
   useDebounce(()=>setDebouncedSearchTerm(searchTerm), 500, [searchTerm])
 
@@ -59,9 +65,32 @@ const App = () => {
     }
   }
 
+  const loadTrendingMovies = async () => {
+    setTrendingIsLoading(true)
+    setTrendingErrorMessage("")
+    try {
+      const movies = await getTrendingMovies();
+      if (!movies.length > 0) {
+        throw new Error ('Error fetching movies')
+        
+      }
+      setTrendingMovies(movies)
+    } catch (error) {
+      console.error(`Error fetching trending movies: ${error}`);
+      setTrendingErrorMessage("Error fetching trending movies")
+
+    } finally{
+      setTrendingIsLoading(false)
+    }
+  }
+
   useEffect(()=>{
     fetchMovie(debouncedSearchTerm)
-  },[debouncedSearchTerm])
+  },[debouncedSearchTerm]);
+
+  useEffect(()=>{
+    loadTrendingMovies()
+  },[])
 
   return (
     <main>
@@ -73,8 +102,32 @@ const App = () => {
         <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm}/>
         </header>
 
+        
+        
+          <section className="trending">
+            <h2>Trending Movies</h2>
+              {
+          trendingIsLoading ?
+            <Spinner/>
+          : trendingErrorMessage ? 
+            (<p className="text-red-500">{trendingErrorMessage}</p>)
+          : (
+            <ul>
+              {trendingMovies.map((movie, index) => (
+                <li key={movie.$id}>
+                  <p>{index + 1}</p>
+                  <img src={movie.poster_url} alt={movie.title} />
+                </li>
+              ))}
+            </ul>
+          )
+        }
+            
+          </section>
+      
+
         <section className="all-movies">
-          <h2 className="mt-[40px]">All movies</h2>
+          <h2 className="">All movies</h2>
           {isLoading ? (
             <Spinner/>
           ): errorMessage ? (

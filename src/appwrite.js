@@ -12,22 +12,23 @@ const client = new Client()
 
 const database = new Databases(client)
 
-export const updateSearchCount = async ({searchTerm, movie}) => {
+export const updateSearchCount = async (searchTerm, movie) => {
 
     // 1. Use Apwrite SDK to check if the search term exists in the database
     try {
         const result = await database.listDocuments(APPWRITE_DATABASE_ID, APPWRITE_TABLE_ID, [
             Query.equal('searchTerm', searchTerm)
         ])
-// If it does, update the count
-        if (result.length > 0){
+        
+        // If it does, update the count
+        if (result.documents.length > 0){
             const doc = result.documents[0]
 
             await database.updateDocument(APPWRITE_DATABASE_ID, APPWRITE_TABLE_ID, doc.$id, {
                 count: doc.count + 1,
             })
         } else{
-// If it doesn't, create new document, with ht esearch term and count as 1
+        // If it doesn't, create new document, with ht esearch term and count as 1
             await database.createDocument(APPWRITE_DATABASE_ID, APPWRITE_TABLE_ID, ID.unique(), {
                 searchTerm,
                 count: 1,
@@ -36,5 +37,17 @@ export const updateSearchCount = async ({searchTerm, movie}) => {
             })        }
     } catch (error){
         console.error(error)
+    }
+}
+
+export const getTrendingMovies = async () => {
+    try {
+        const result = await database.listDocuments(APPWRITE_DATABASE_ID, APPWRITE_TABLE_ID, [
+            Query.limit(5),
+            Query.orderDesc("count")
+        ])
+        return result.documents
+    } catch (error) {
+        console.log(error)
     }
 }
