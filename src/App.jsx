@@ -7,7 +7,6 @@ import { getTrendingMovies, updateSearchCount } from "./appwrite";
 
 const API_BASE_URL = "https://api.themoviedb.org/3"
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-// const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI4OWYxMWNlNjI0ZDFkMzQ4NjQ2NWNmYTI2M2UxYmQ2MSIsIm5iZiI6MTc1OTk1NDAzNy4xNCwic3ViIjoiNjhlNmM0NzU1MjllZjYwOTQ0ZDg0YWQ1Iiwic2NvcGVzIjpbImFwaV9yZWFkIl0sInZlcnNpb24iOjF9.5gtc4i0YrPHBzE8ALYQNjrnoHuMkqg1zC-CtrCDpdEY";
 
 const API_OPTIONS = {
   method: 'GET',
